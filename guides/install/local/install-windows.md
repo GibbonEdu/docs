@@ -21,7 +21,10 @@ This installation method is intended only for local testing and evaluation.
 - For real deployments, configure secure credentials and use a production‑grade server stack.
 :::
 
-## Prerequisites
+::: tabs
+::: tab XAMPP
+
+## Prerequisites {#xampp-prerequisites}
 
 ### Install XAMPP
 
@@ -162,6 +165,12 @@ Ensure the Base URL contains forward slashes `[/]` in the `http://localhost/gibb
 1. Go to the Gibbon login page at http://localhost/gibbon.
 2. Log into Gibbon using the admin account you created.
 
+:::
+::: tab Docker
+
+
+:::
+:::
 ## Where to go next
 
 * Explore the [Gibbon home page](/tutorials/using-gibbon/general/the-home-page).
