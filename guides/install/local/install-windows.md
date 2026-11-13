@@ -168,6 +168,50 @@ Ensure the Base URL contains forward slashes `[/]` in the `http://localhost/gibb
 :::
 ::: tab Docker
 
+## Prerequisites {#docker-prerequisites}
+
+### Windows Subsystem for Linux
+
+Install [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install), the Linux kernel for Windows by running this command in an [administrator Powershell](https://learn.microsoft.com/en-us/answers/questions/5804667/opening-windows-powershell-as-an-administrator):
+```
+wsl --install
+```
+
+### Docker Desktop
+
+Download and install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/). When configuring Docker Desktop on the configuration page, select to `Use WSL 2 instead of Hyper-V`.
+
+### Git for Windows
+
+Install [Git for Windows](https://gitforwindows.org/). This software provides a BASH environment which is required for executing commands and bash scripts.
+
+## Install Gibbon {#install-gibbon-docker}
+
+1. In a Git Bash terminal, clone the [Gibbon Core repository](https://github.com/GibbonEdu/core) using git:
+ ```bash
+ git clone https://github.com/GibbonEdu/core.git
+ ```
+
+2. Change directory into the Gibbon project. Execute the `up.sh` script to start the Gibbon application and database containers:
+ ```bash
+ cd core
+ ./up.sh
+ ```
+
+ The first run may take several minutes while Docker builds the application container.
+
+::: info
+If you go to http://localhost:8080 in a browser, you will see the Gibbon's installer page. 
+:::
+
+## Import example data into database {#import-example-data}
+
+1. Execute `setup_devdb.sh` to install example data into the Gibbon database in MySQL:
+```bash
+ ./setup_devdb.sh
+```
+
+2. Try logging into Gibbon on http://localhost:8080 with the username `admin` and password `Foobar888`.
 
 :::
 :::
