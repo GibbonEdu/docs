@@ -21,6 +21,14 @@ This installation method is intended only for local testing and evaluation.
 - For real deployments, configure secure credentials and use a production‑grade server stack.
 :::
 
+## Which method should I use to install Gibbon?
+
+Choose XAMPP if you prefer a graphical control panel and want to install a stable Gibbon release. You will be required to enable PHP extensions, create a database and complete the Gibbon installer.
+
+Open source contributors and IT users with knowledge of containerization should choose Docker for installing Gibbon. WSL2, Docker Desktop and Git for Windows will need to be installed before the Gibbon application can be started.
+
+Less experienced IT users should use XAMPP to test Gibbon.
+
 ::: tabs
 ::: tab XAMPP
 
