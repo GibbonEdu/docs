@@ -21,6 +21,98 @@ const vitepressSidebarOptions = {
     useFolderLinkFromSameNameSubFile: true,
 };
 
+// For tab display of gibbon install instructions
+function InstallTabs(md) {
+    md.block.ruler.before('fence', 'windows_install_tabs', (state, startLine, endLine, silent) => {
+        const getLine = (line) => state.src.slice(state.bMarks[line], state.eMarks[line]);
+        if (getLine(startLine).trim() !== '::: tabs') return false;
+        if (silent) return true;
+
+        const tabs = [];
+        let currentTab = null;
+        let depth = 1;
+        let codeFence = null;
+        let closingLine = -1;
+
+        for (let line = startLine + 1; line < endLine; line += 1) {
+            const text = getLine(line);
+            const fenceMatch = text.match(/^ {0,3}(`{3,}|~{3,})/);
+
+            if (fenceMatch) {
+                if (!codeFence) {
+                    codeFence = { character: fenceMatch[1][0], length: fenceMatch[1].length };
+                } else if (
+                    fenceMatch[1][0] === codeFence.character &&
+                    fenceMatch[1].length >= codeFence.length
+                ) {
+                    codeFence = null;
+                }
+                continue;
+            }
+            if (codeFence) continue;
+
+            const containerMatch = text.match(/^ {0,3}:::\s*(.*?)\s*$/);
+            if (!containerMatch) continue;
+
+            const container = containerMatch[1];
+            if (depth === 1 && !currentTab && /^tab\s+/.test(container)) {
+                currentTab = {
+                    title: container.replace(/^tab\s+/, ''),
+                    contentStart: line + 1,
+                };
+                depth += 1;
+            } else if (container === '') {
+                depth -= 1;
+                if (depth === 1 && currentTab) {
+                    currentTab.content = state.src.slice(
+                        state.bMarks[currentTab.contentStart] ?? state.eMarks[line],
+                        state.bMarks[line],
+                    );
+                    tabs.push(currentTab);
+                    currentTab = null;
+                } else if (depth === 0) {
+                    closingLine = line;
+                    break;
+                }
+            } else {
+                depth += 1;
+            }
+        }
+
+        if (closingLine < 0 || currentTab || tabs.length === 0) {
+            throw new Error(`Unclosed or empty ::: tabs block starting on line ${startLine + 1}`);
+        }
+
+        const escapeHtml = (value) => value
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+
+        const html = [
+            '<div class="install-tabs">',
+            ...tabs.flatMap((tab, index) => {
+                const slug = tab.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                const id = `windows-install-${slug}`;
+                return [
+                    `<input class="install-tabs__control" type="radio" name="windows-install-method" id="${id}"${index === 0 ? ' checked' : ''}>`,
+                    `<label class="install-tabs__label" for="${id}">${escapeHtml(tab.title)}</label>`,
+                    `<div class="install-tabs__panel">${md.render(tab.content)}</div>`,
+                ];
+            }),
+            '</div>',
+        ].join('\n');
+
+        const token = state.push('html_block', '', 0);
+        token.content = html;
+        token.map = [startLine, closingLine + 1];
+        token.block = true;
+        state.line = closingLine + 1;
+        return true;
+    });
+}
+
 // https://vitepress.dev/reference/site-config
 export default withMermaid({
     base: "/",
@@ -37,9 +129,20 @@ export default withMermaid({
 
     srcExclude: ['**/README.md', 'templates/**', '.obsidian/**', '*.canvas', 'deploy/**', '.git/**', '.github/**'],
 
+    vite: {
+        optimizeDeps: {
+            include: [
+                "mermaid",
+                "fastdom",
+                "fastdom/extensions/fastdom-promised.js",
+            ],
+        },
+    },
+
     markdown: {
         config: (md) => {
             md.use(timeline);
+            md.use(InstallTabs);
         },
     },
 

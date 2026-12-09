@@ -68,4 +68,50 @@
     line-height: 1.6;
 }
 
+/* For tab display of gibbon install instructions */
+.install-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.5rem;
+}
 
+.install-tabs__control {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.install-tabs__label {
+    grid-row: 1;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--vp-c-divider);
+    color: var(--vp-c-text-2);
+    cursor: pointer;
+    text-align: center;
+}
+
+.install-tabs__control:checked + .install-tabs__label {
+    border-bottom: 2px solid var(--vp-c-brand-1);
+    color: var(--vp-c-brand-1);
+    font-weight: 600;
+}
+
+.install-tabs__control:focus-visible + .install-tabs__label {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: -2px;
+}
+
+.install-tabs__panel {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 1rem;
+}
+
+.install-tabs__control:checked + .install-tabs__label + .install-tabs__panel {
+    display: block;
+}
