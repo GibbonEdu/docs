@@ -8,7 +8,7 @@ contributors:
 
 # Install Gibbon on Linux
 
-This page provides download links and step-by-step instructions for installing Gibbon on an Ubuntu distribution of Linux.
+This page provides download links and step-by-step instructions for installing Gibbon on an Ubuntu (26.04) distribution of Linux.
 
 ::: warning
 
@@ -23,7 +23,7 @@ This installation method is intended only for local testing and evaluation.
 
 ### Install PHP, Apache, and MySQL
 
-1. Open a terminal and run the following command to install Apache and its PHP module:
+1. Open a terminal and run the following commands to install Apache and its PHP module:
 ``` bash
 sudo apt-get update
 sudo apt install -y apache2 libapache2-mod-php
@@ -47,8 +47,7 @@ sudo apt install -y php \
     php-bcmath \
     php-xml \
     php-cli \
-    php-zip \
-    php-php-gettext
+    php-zip
 ```
 4. Install additional dependencies:
 ``` bash
