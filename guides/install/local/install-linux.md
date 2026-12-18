@@ -17,7 +17,16 @@ This installation method is intended only for local testing and evaluation.
 - The default database credentials are insecure.
 - Do **not** use this setup for live school environments.
 - For real deployments, configure secure credentials and use a production‑grade server stack.
-  :::
+:::
+
+## Which method should I use to install Gibbon?
+
+Choose Manual to install a stable Gibbon release. You will be required to install the Apache web server, MySQL database system and the PHP runtime interpreter and extensions as well as creating a database and completing the Gibbon installer.
+
+Open source contributors and IT users with knowledge of containerization should choose Docker for installing Gibbon. [Docker Engine](https://docs.docker.com/engine/install/) will need to be installed before the Gibbon application can be started.
+
+::: tabs
+::: tab Manual
 
 ## Prerequisites
 
@@ -144,7 +153,103 @@ systemctl restart apache2
 
 1. Go to http://localhost/gibbon and log into Gibbon using admin account you created.
 
+:::
+::: tab Docker
 
+## Prerequisites {#docker-prerequisites}
+
+### Docker Engine installation
+
+1. Update package index and install prerequisites:
+```bash
+sudo apt update
+sudo apt install ca-certificates curl util-linux-extra acl
+```
+
+2. Add Docker's official GPG key:
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+3. Add Docker's apt repository to Apt sources:
+```bash
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+4. Install Docker Engine packages:
+```bash
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+5. To run Docker commands without typing sudo every time inside VM, add your user to the docker group and restart your session:
+```bash
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+## Install Gibbon {#install-gibbon-docker}
+
+1. In a terminal window, clone the [Gibbon Core repository](https://github.com/GibbonEdu/core) using git:
+```bash
+git clone https://github.com/GibbonEdu/core.git
+```
+
+2. Change directory into the Gibbon project. Execute the `up.sh` script to start the Gibbon application and database containers:
+```bash
+cd core
+./up.sh
+```
+
+The first run may take several minutes while Docker builds the application container.
+
+## Configure Apache container with write permissions on Gibbon repository files
+
+The Apache web service running as a Docker container requires write permissions to a config.php file and upload directory in the Gibbon repo that resides on the host filesystem. However, there is a UID/GID mismatch between the Linux host user and the container's Apache user (www-data, usually UID 33) on bind-mounted directories which needs to be corrected.
+
+1. Pass the Apache UID into a variable:
+```bash
+APACHE_UID=$(docker exec gibbon_app id -u www-data)
+```
+
+2. Grant Apache access to existing and future upload directories:
+```bash
+sudo setfacl -R -m "u:${APACHE_UID}:rwX" uploads
+find uploads -type d -exec sudo setfacl -m "d:u:${APACHE_UID}:rwx" {} +
+```
+
+3. Create an empty installer configuration file:
+```bash
+(umask 077; set -o noclobber; : > config.php)
+sudo setfacl -m "u:${APACHE_UID}:rw-" config.php
+```
+
+4. Verify access before running the web installer:
+```bash
+docker exec -u www-data gibbon_app sh -c \
+  'test -w /var/www/html/uploads && test -w /var/www/html/config.php && echo writable'
+```
+
+::: info
+If you go to http://localhost:8080 in a browser, you will see Gibbon's installer page.
+:::
+
+## Import example data into database {#import-example-data}
+
+1. Execute `setup_devdb.sh` to install example data into the Gibbon database in MySQL:
+```bash
+./setup_devdb.sh
+```
+
+2. Try logging into Gibbon on http://localhost:8080 with the username `admin` and password `Foobar888`.
+
+:::
+:::
 ## Where to go next
 
 * Explore the [Gibbon home page](/tutorials/using-gibbon/general/the-home-page).
